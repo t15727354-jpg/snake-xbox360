@@ -1,0 +1,55 @@
+name: Build Snake Xbox 360
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependencias
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential git texinfo flex bison \
+            libgmp3-dev libmpfr-dev libmpc-dev libelf-dev libncurses-dev \
+            libpng-dev libfreetype-dev zlib1g-dev wget python3
+
+      - name: Cache do toolchain
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: /usr/local/xenon
+          key: libxenon-toolchain-v1
+
+      - name: Compilar toolchain + libxenon (lento, so na 1a vez)
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          git clone https://github.com/Free60Project/libxenon.git
+          cd libxenon/toolchain
+          sudo mkdir -p /usr/local/xenon
+          sudo chown -R $USER /usr/local/xenon
+          export DEVKITXENON=/usr/local/xenon
+          ./build-xenon-toolchain toolchain
+          cd ..
+          export PATH=$DEVKITXENON/bin:$PATH
+          ./build-xenon-toolchain libxenon
+
+      - name: Compilar o jogo
+        run: |
+          export DEVKITXENON=/usr/local/xenon
+          export PATH=$DEVKITXENON/bin:$PATH
+          make
+
+      - name: Enviar resultado
+        uses: actions/upload-artifact@v4
+        with:
+          name: snake-xbox360
+          path: |
+            snake.elf32
+            snake.xex
+          if-no-files-found: warn
