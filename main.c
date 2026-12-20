@@ -11,8 +11,8 @@
 #include <time/time.h>
 #include <ppc/timebase.h>
 
-#define W 32
-#define H 18
+#define W 20
+#define H 10
 #define MAX_LEN (W * H)
 
 typedef struct { int x, y; } Pos;
