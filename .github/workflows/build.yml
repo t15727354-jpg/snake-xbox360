@@ -13,8 +13,14 @@ jobs:
 
       - name: Compilar com a imagem oficial do libxenon
         run: |
-          docker run --rm -v "$PWD":/app free60/libxenon:latest \
-            bash -c "cd /app && echo DEVKITXENON=\$DEVKITXENON && make"
+          docker run --rm -v "$PWD":/app free60/libxenon:latest bash -c '
+            export DEVKITXENON=/usr/local/xenon
+            export PATH=$PATH:$DEVKITXENON/bin:$DEVKITXENON/usr/bin
+            echo "== conteudo de DEVKITXENON =="
+            ls $DEVKITXENON
+            cd /app
+            make
+          '
 
       - name: Listar arquivos gerados
         run: ls -la
