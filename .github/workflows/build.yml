@@ -34,7 +34,8 @@ jobs:
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
           cd "$HOME/xsdk"
-          PREFIX=$HOME/xsdk-gcc WORK=$HOME/xsdk-gcc-work JOBS=$(nproc) tools/toolchain/build.sh
+          chmod +x tools/toolchain/*.sh tools/*.py 2>/dev/null || true
+          PREFIX=$HOME/xsdk-gcc WORK=$HOME/xsdk-gcc-work JOBS=$(nproc) bash tools/toolchain/build.sh
           git clone --depth 1 --branch xenon https://github.com/xenosworks/glslang-xenon.git "$HOME/glslang-xenon"
           cd "$HOME/glslang-xenon" && python3 update_glslang_sources.py
           cmake -S "$HOME/glslang-xenon" -B "$HOME/glslang-xenon/build" -G Ninja -DCMAKE_BUILD_TYPE=Release \
